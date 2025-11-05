@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>给最爱的你 ❤️</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffd1dc, #ffb6c1);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .message-popup {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+            max-width: 300px;
+            animation: popIn 0.4s ease-out;
+            z-index: 5;
+            border: 2px solid #ffb6c1;
+            transition: transform 0.3s;
+        }
+        
+        .message-popup:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+        
+        .message-popup h3 {
+            color: #ff4d94;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .message-popup p {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .message-popup .close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #aaa;
+            cursor: pointer;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .message-popup .close:hover {
+            background-color: #f5f5f5;
+        }
+        
+        @keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+        
+        .floating-heart {
+            position: absolute;
+            font-size: 1.8rem;
+            color: #ff4d94;
+            animation: float 3s ease-in-out infinite;
+            z-index: 1;
+            opacity: 0.7;
+        }
+        
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            color: rgba(214, 51, 132, 0.7);
+            font-size: 0.9rem;
+            z-index: 100;
+        }
+        
+        .control-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .control-btn {
+            background-color: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 15px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .control-btn:hover {
+            background-color: white;
+            transform: translateY(-2px);
+        }
+        
+        .title-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            opacity: 1;
+            transition: opacity 1s;
+        }
+        
+        .title-overlay h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .title-overlay p {
+            font-size: 1.5rem;
+        }
+        
+        .fade-out {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="title-overlay" id="titleOverlay">
+        <h1>给最爱的你 ❤️</h1>
+        <p>满满的爱意即将涌来...</p>
+    </div>
+    
+    <div class="control-panel">
+        <button class="control-btn" id="pauseBtn">
+            <i class="fas fa-pause"></i> 暂停
+        </button>
+        <button class="control-btn" id="clearBtn">
+            <i class="fas fa-trash"></i> 清除
+        </button>
+    </div>
+    
+    <div class="footer">
+        <p>为你特别定制 · 每天都要开心哦</p>
+    </div>
+
+    <script>
+        // 大量关心话语数组
+        const messages = [
+            { title: "记得多喝水", content: "今天也要保持水分充足哦~", icon: "fa-tint" },
+            { title: "保持好心情", content: "无论遇到什么，都要元气满满！", icon: "fa-smile" },
+            { title: "爱自己", content: "学会爱自己，才能更好地爱别人", icon: "fa-heart" },
+            { title: "好好护肤", content: "记得认真护肤，保持美美的状态", icon: "fa-spa" },
+            { title: "相信自己", content: "你是最棒的，要相信自己！", icon: "fa-star" },
+            { title: "保护心情", content: "心情是最重要的，要好好保护它", icon: "fa-shield-alt" },
+            { title: "保持好心态", content: "心态好，一切都会变得更好", icon: "fa-brain" },
+            { title: "照顾好自己", content: "工作再忙，也要记得照顾好自己", icon: "fa-user" },
+            { title: "保持微笑", content: "你的微笑是世界上最美的风景", icon: "fa-laugh" },
+            { title: "放松一下", content: "累了就休息一下，不要勉强自己", icon: "fa-couch" },
+            { title: "按时吃饭", content: "记得按时吃饭，身体健康最重要", icon: "fa-utensils" },
+            { title: "早点休息", content: "不要熬夜，早点休息哦", icon: "fa-moon" },
+            { title: "天气变化", content: "注意天气变化，适当增减衣物", icon: "fa-cloud-sun" },
+            { title: "保持运动", content: "记得适当运动，保持活力", icon: "fa-running" },
+            { title: "多吃水果", content: "多吃水果，补充维生素", icon: "fa-apple-alt" },
+            { title: "保持联系", content: "想我了随时联系我", icon: "fa-phone" },
+            { title: "注意安全", content: "出门在外，注意安全", icon: "fa-home" },
+            { title: "保持学习", content: "每天进步一点点", icon: "fa-book" },
+            { title: "享受当下", content: "享受当下的每一刻", icon: "fa-clock" },
+            { title: "保持耐心", content: "好事多磨，保持耐心", icon: "fa-hourglass-half" },
+            { title: "表达情感", content: "不开心要表达出来", icon: "fa-comment" },
+            { title: "保持善良", content: "你的善良让世界更美好", icon: "fa-dove" },
+            { title: "珍惜时光", content: "珍惜我们在一起的时光", icon: "fa-heartbeat" },
+            { title: "保持好奇", content: "对世界保持好奇", icon: "fa-search" },
+            { title: "欣赏自己", content: "每天欣赏自己的优点", icon: "fa-eye" },
+            { title: "保持希望", content: "永远保持希望和梦想", icon: "fa-sun" },
+            { title: "接纳不完美", content: "接纳自己的不完美", icon: "fa-gem" },
+            { title: "保持感恩", content: "感恩生活中的小确幸", icon: "fa-pray" },
+            { title: "保持热情", content: "对生活保持热情", icon: "fa-fire" },
+            { title: "保持平衡", content: "工作与生活保持平衡", icon: "fa-balance-scale" },
+            { title: "保持乐观", content: "乐观面对每一天", icon: "fa-smile-beam" },
+            { title: "保持专注", content: "专注于当下的事情", icon: "fa-bullseye" },
+            { title: "保持真诚", content: "真诚对待自己和他人", icon: "fa-hand-holding-heart" },
+            { title: "保持开放", content: "保持开放的心态", icon: "fa-door-open" },
+            { title: "保持勇敢", content: "勇敢面对挑战", icon: "fa-fist-raised" },
+            { title: "保持温柔", content: "温柔对待自己和世界", icon: "fa-feather" },
+            { title: "保持坚强", content: "内心坚强，外表温柔", icon: "fa-shield-heart" },
+            { title: "保持独立", content: "保持独立思考和行动", icon: "fa-user-alt" },
+            { title: "保持谦逊", content: "谦逊使人进步", icon: "fa-hands-helping" },
+            { title: "保持好奇", content: "对世界保持好奇心", icon: "fa-question" }
+        ];
+        
+        let activePopups = [];
+        let isPaused = false;
+        let popupInterval;
+        let heartInterval;
+        
+        // 创建随机位置的爱心
+        function createFloatingHearts() {
+            for (let i = 0; i < 30; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.innerHTML = '❤';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = Math.random() * 100 + 'vh';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = (Math.random() * 1.5 + 1.2) + 'rem';
+                document.body.appendChild(heart);
+            }
+            
+            // 持续创建新的爱心
+            heartInterval = setInterval(() => {
+                if (document.querySelectorAll('.floating-heart').length < 40) {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    heart.innerHTML = '❤';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = Math.random() * 100 + 'vh';
+                    heart.style.animationDelay = Math.random() * 5 + 's';
+                    heart.style.fontSize = (Math.random() * 1.5 + 1.2) + 'rem';
+                    document.body.appendChild(heart);
+                }
+            }, 1000);
+        }
+        
+        // 获取随机消息
+        function getRandomMessage() {
+            const randomIndex = Math.floor(Math.random() * messages.length);
+            return messages[randomIndex];
+        }
+        
+        // 创建消息弹窗
+        function createMessagePopup(message) {
+            const popup = document.createElement('div');
+            popup.className = 'message-popup';
+            
+            // 随机位置，确保在屏幕内
+            const left = Math.random() * (window.innerWidth - 320) + 20;
+            const top = Math.random() * (window.innerHeight - 200) + 20;
+            
+            popup.style.left = left + 'px';
+            popup.style.top = top + 'px';
+            
+            popup.innerHTML = `
+                <button class="close">&times;</button>
+                <h3><i class="fas ${message.icon}"></i> ${message.title}</h3>
+                <p>${message.content}</p>
+            `;
+            
+            document.body.appendChild(popup);
+            activePopups.push(popup);
+            
+            // 关闭按钮事件
+            popup.querySelector('.close').addEventListener('click', function() {
+                closePopup(popup);
+            });
+            
+            // 8秒后自动关闭
+            setTimeout(() => {
+                if (document.body.contains(popup)) {
+                    closePopup(popup);
+                }
+            }, 8000);
+        }
+        
+        // 关闭弹窗
+        function closePopup(popup) {
+            popup.style.animation = 'popIn 0.3s reverse';
+            setTimeout(() => {
+                if (document.body.contains(popup)) {
+                    document.body.removeChild(popup);
+                    // 从活动弹窗数组中移除
+                    const index = activePopups.indexOf(popup);
+                    if (index > -1) {
+                        activePopups.splice(index, 1);
+                    }
+                }
+            }, 300);
+        }
+        
+        // 清除所有弹窗
+        function clearAllPopups() {
+            activePopups.forEach(popup => {
+                if (document.body.contains(popup)) {
+                    document.body.removeChild(popup);
+                }
+            });
+            activePopups = [];
+        }
+        
+        // 开始弹窗展示
+        function startPopupShow() {
+            // 隐藏标题
+            document.getElementById('titleOverlay').classList.add('fade-out');
+            
+            // 快速连续创建弹窗
+            let popupCount = 0;
+            popupInterval = setInterval(() => {
+                if (!isPaused && popupCount < 100) {
+                    createMessagePopup(getRandomMessage());
+                    popupCount++;
+                    
+                    // 加快创建速度
+                    if (popupCount > 50) {
+                        clearInterval(popupInterval);
+                        popupInterval = setInterval(() => {
+                            if (!isPaused) {
+                                createMessagePopup(getRandomMessage());
+                            }
+                        }, 200);
+                    }
+                }
+            }, 100);
+            
+            // 5秒后调整为更快的速度
+            setTimeout(() => {
+                clearInterval(popupInterval);
+                popupInterval = setInterval(() => {
+                    if (!isPaused) {
+                        createMessagePopup(getRandomMessage());
+                    }
+                }, 150);
+            }, 5000);
+            
+            // 10秒后调整为最快的速度
+            setTimeout(() => {
+                clearInterval(popupInterval);
+                popupInterval = setInterval(() => {
+                    if (!isPaused) {
+                        createMessagePopup(getRandomMessage());
+                    }
+                }, 100);
+            }, 10000);
+        }
+        
+        // 初始化
+        document.getElementById('pauseBtn').addEventListener('click', function() {
+            isPaused = !isPaused;
+            if (isPaused) {
+                this.innerHTML = '<i class="fas fa-play"></i> 继续';
+            } else {
+                this.innerHTML = '<i class="fas fa-pause"></i> 暂停';
+            }
+        });
+        
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            clearAllPopups();
+        });
+        
+        // 页面加载时开始展示
+        window.addEventListener('load', function() {
+            createFloatingHearts();
+            
+            // 2秒后开始弹窗展示
+            setTimeout(startPopupShow, 2000);
+        });
+        
+        // 清理定时器
+        window.addEventListener('beforeunload', function() {
+            clearInterval(popupInterval);
+            clearInterval(heartInterval);
+        });
+    </script>
+</body>
+</html>
